@@ -40,7 +40,8 @@ public class SubmissaoController {
         AtividadeInfo atividade = atividadeService.buscar(req.tipo(), req.atividadeId());
         verificarAcesso(atividade, aluno);
 
-        Submissao submissao = submissaoRepository.findByAlunoAndTipoAndAtividadeId(aluno, req.tipo(), req.atividadeId())
+        Submissao submissao = submissaoRepository.findByAlunoAndTipoAndAtividadeIdOrderByIdDesc(aluno, req.tipo(), req.atividadeId())
+                .stream().findFirst()
                 .orElseGet(() -> {
                     Submissao nova = new Submissao();
                     nova.setAluno(aluno);

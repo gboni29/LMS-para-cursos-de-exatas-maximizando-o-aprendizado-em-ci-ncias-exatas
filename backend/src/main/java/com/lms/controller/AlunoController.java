@@ -50,7 +50,8 @@ public class AlunoController {
         for (Questionario q : questionarioRepository.findByDisciplinaIdIn(disciplinaIds)) {
             if (q.getStatus() != AtividadeStatus.PUBLICADO) continue;
             boolean entregue = submissaoRepository
-                    .findByAlunoAndTipoAndAtividadeId(aluno, TipoAtividade.QUESTIONARIO, q.getId())
+                    .findByAlunoAndTipoAndAtividadeIdOrderByIdDesc(aluno, TipoAtividade.QUESTIONARIO, q.getId())
+                    .stream().findFirst()
                     .map(s -> s.getStatus() == SubmissaoStatus.ENVIADO)
                     .orElse(false);
             resultado.add(montarAtividade(q.getId(), TipoAtividade.QUESTIONARIO, q.getTitulo(), q.getDisciplina(),
@@ -60,7 +61,8 @@ public class AlunoController {
         for (Simulado s : simuladoRepository.findByDisciplinaIdIn(disciplinaIds)) {
             if (s.getStatus() != AtividadeStatus.PUBLICADO) continue;
             boolean entregue = submissaoRepository
-                    .findByAlunoAndTipoAndAtividadeId(aluno, TipoAtividade.SIMULADO, s.getId())
+                    .findByAlunoAndTipoAndAtividadeIdOrderByIdDesc(aluno, TipoAtividade.SIMULADO, s.getId())
+                    .stream().findFirst()
                     .map(sub -> sub.getStatus() == SubmissaoStatus.ENVIADO)
                     .orElse(false);
             // simulado pode estar associado a mais de uma disciplina do aluno; usa a primeira em comum
