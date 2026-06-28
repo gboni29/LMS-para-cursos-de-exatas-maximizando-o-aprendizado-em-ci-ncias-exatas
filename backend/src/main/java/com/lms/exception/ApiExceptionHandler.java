@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -49,9 +50,4 @@ public class ApiExceptionHandler {
         return body;
     }
 
-    public static class NoSuchElementException extends RuntimeException {
-        public NoSuchElementException(String message) {
-            super(message);
-        }
-    }
 }

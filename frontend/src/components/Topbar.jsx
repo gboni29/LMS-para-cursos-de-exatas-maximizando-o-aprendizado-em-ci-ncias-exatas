@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import ThemeToggle from './ThemeToggle';
+import NotificationsMenu from './NotificationsMenu';
 
 export default function Topbar() {
   const { user, logout } = useAuth();
@@ -25,6 +26,7 @@ export default function Topbar() {
           <strong>{user?.nome}</strong>
           <span>{user?.role === 'PROFESSOR' ? 'Professor' : 'Aluno'}</span>
         </div>
+        <NotificationsMenu />
         <ThemeToggle compact />
         <button className="secondary" onClick={handleLogout}>Sair</button>
       </div>

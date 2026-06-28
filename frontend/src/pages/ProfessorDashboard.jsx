@@ -6,6 +6,10 @@ import TagsTab from './professor/TagsTab';
 import QuestoesTab from './professor/QuestoesTab';
 import QuestionariosTab from './professor/QuestionariosTab';
 import SimuladosTab from './professor/SimuladosTab';
+import MateriaisTab from './MateriaisTab';
+import ProgressoTurmaTab from './professor/ProgressoTurmaTab';
+import FeedbacksTab from './professor/FeedbacksTab';
+import RelatorioIaTab from './professor/RelatorioIaTab';
 
 const TABS = [
   { key: 'disciplinas', label: 'Disciplinas' },
@@ -13,6 +17,10 @@ const TABS = [
   { key: 'questoes', label: 'Banco de Questões' },
   { key: 'questionarios', label: 'Questionários' },
   { key: 'simulados', label: 'Simulados' },
+  { key: 'materiais', label: 'Materiais' },
+  { key: 'progresso', label: 'Progresso' },
+  { key: 'feedbacks', label: 'Feedbacks' },
+  { key: 'inteligencia', label: 'Análise IA ✦' },
 ];
 
 export default function ProfessorDashboard() {
@@ -32,6 +40,10 @@ export default function ProfessorDashboard() {
             {tab === 'questoes' && <QuestoesTab />}
             {tab === 'questionarios' && <QuestionariosTab />}
             {tab === 'simulados' && <SimuladosTab />}
+            {tab === 'materiais' && <MateriaisTab />}
+            {tab === 'progresso' && <ProgressoTurmaTab />}
+            {tab === 'feedbacks' && <FeedbacksTab />}
+            {tab === 'inteligencia' && <RelatorioIaTab />}
           </motion.div>
         </AnimatePresence>
       </div>

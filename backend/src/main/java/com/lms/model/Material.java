@@ -31,6 +31,15 @@ public class Material {
     @Column(nullable = false, length = 1000)
     private String url;
 
+    @Enumerated(EnumType.STRING)
+    private TipoMaterial tipo;
+
+    @Column(name = "arquivo_nome")
+    private String arquivoNome;
+
+    @Column(name = "arquivo_path", length = 1000)
+    private String arquivoPath;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "disciplina_id")
     private Disciplina disciplina;

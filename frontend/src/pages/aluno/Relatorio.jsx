@@ -25,22 +25,24 @@ export default function Relatorio({ relatorio, onVoltar }) {
       </div>
 
       <div className="card">
-        <h3>Questões erradas</h3>
-        {r.itensErrados.length === 0 && <p className="muted">Parabéns! Você não errou nenhuma questão.</p>}
-        {r.itensErrados.map((q) => (
-          <div className="question-block" key={q.questaoId}>
+        <h3>Gabarito comentado</h3>
+        {(r.itens || r.itensErrados).map((q) => (
+          <div className={`question-block correction-item ${q.correta ? 'correct' : 'wrong-selected'}`} key={q.questaoId}>
             <strong>{q.enunciado}</strong>
             <div style={{ marginTop: 6 }}>
-              <span className="badge pendente">Sua resposta: {q.respostaAluno || '(não respondida)'}</span>{' '}
+              <span className={`badge ${q.correta ? 'entregue' : 'destaque'}`}>Sua resposta: {q.respostaAluno || '(não respondida)'}</span>{' '}
               <span className="badge entregue">Gabarito: {q.gabarito}</span>
             </div>
             <p style={{ marginTop: 6 }}>{q.justificativa}</p>
+            {q.feedbackProfessor && <div className="teacher-feedback"><strong>Feedback do professor</strong><p>{q.feedbackProfessor}</p></div>}
             <div>
               {q.tags.map((t) => <span className="tag-chip" key={t}>{t}</span>)}
             </div>
           </div>
         ))}
       </div>
+
+      {r.feedbackGeral && <div className="card teacher-feedback general"><h3>Feedback do professor</h3><p>{r.feedbackGeral}</p></div>}
 
       <div className="card">
         <h3>Sugestões de estudo</h3>

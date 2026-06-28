@@ -25,12 +25,11 @@ export default function QuestionariosTab() {
   useEffect(() => {
     if (form.disciplinaId) {
       api.get('/questoes', { params: { disciplinaId: form.disciplinaId } }).then((res) => setQuestoes(res.data)).catch(() => {});
-    } else {
-      setQuestoes([]);
     }
   }, [form.disciplinaId]);
 
   function handleChange(field, value) {
+    if (field === 'disciplinaId' && !value) setQuestoes([]);
     setForm((f) => ({ ...f, [field]: value, ...(field === 'disciplinaId' ? { questaoIds: [] } : {}) }));
   }
 

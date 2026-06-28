@@ -34,7 +34,7 @@ public class SubmissaoDtos {
 
     // US-07
     public record ItemRelatorio(Long questaoId, String enunciado, String respostaAluno, String gabarito,
-                                 String justificativa, boolean correta, List<String> tags) {}
+                                 String justificativa, boolean correta, List<String> tags, String feedbackProfessor) {}
 
     public record TagDesempenho(Long tagId, String tagNome, int totalQuestoes, int acertos, double percentualAcerto) {}
 
@@ -45,6 +45,7 @@ public class SubmissaoDtos {
 
     public record RelatorioResponse(
             Long submissaoId, String titulo, Double nota, LocalDateTime dataEnvio,
-            List<ItemRelatorio> itensErrados, List<TagDesempenho> percentuaisPorTag, List<Sugestao> sugestoes
+            List<ItemRelatorio> itens, List<ItemRelatorio> itensErrados, List<TagDesempenho> percentuaisPorTag,
+            List<Sugestao> sugestoes, String feedbackGeral, LocalDateTime feedbackPublicadoEm
     ) {}
 }

@@ -30,4 +30,7 @@ public class RespostaItem {
 
     /** Calculado ao finalizar a submissão */
     private Boolean correta;
+
+    @Column(name = "feedback_professor", length = 3000)
+    private String feedbackProfessor;
 }

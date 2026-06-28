@@ -13,6 +13,8 @@ export default function SubmissaoRunner({ tipo, atividadeId, titulo, onSair }) {
 
   useEffect(() => {
     iniciar();
+    // A inicialização deve ocorrer somente ao abrir a atividade.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function iniciar() {

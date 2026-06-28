@@ -44,6 +44,12 @@ public class Submissao {
     /** Percentual de acertos (0-100), calculado ao finalizar */
     private Double nota;
 
+    @Column(name = "feedback_geral", length = 4000)
+    private String feedbackGeral;
+
+    @Column(name = "feedback_publicado_em")
+    private LocalDateTime feedbackPublicadoEm;
+
     @OneToMany(mappedBy = "submissao", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<RespostaItem> respostas = new ArrayList<>();
 }

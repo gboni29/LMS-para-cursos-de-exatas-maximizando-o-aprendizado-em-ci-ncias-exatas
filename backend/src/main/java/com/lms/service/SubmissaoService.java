@@ -52,6 +52,7 @@ public class SubmissaoService {
 
     /** US-07 + US-08: monta o relatório de erros com percentuais por tag e sugestões de materiais. */
     public RelatorioResponse gerarRelatorio(Submissao submissao, String titulo) {
+        List<ItemRelatorio> itens = new ArrayList<>();
         List<ItemRelatorio> itensErrados = new ArrayList<>();
 
         // tagId -> [totalQuestoes, acertos]
@@ -69,14 +70,13 @@ public class SubmissaoService {
                 if (correta) contagem[1]++; // acertos
             }
 
-            if (!correta) {
-                List<String> tags = questao.getTags().stream().map(Tag::getNome).toList();
-                String justificativa = (questao.getJustificativa() == null || questao.getJustificativa().isBlank())
-                        ? "Sem justificativa informada"
-                        : questao.getJustificativa();
-                itensErrados.add(new ItemRelatorio(questao.getId(), questao.getEnunciado(),
-                        item.getResposta(), questao.getGabarito(), justificativa, false, tags));
-            }
+            List<String> tags = questao.getTags().stream().map(Tag::getNome).toList();
+            String justificativa = (questao.getJustificativa() == null || questao.getJustificativa().isBlank())
+                    ? "Sem justificativa informada" : questao.getJustificativa();
+            ItemRelatorio itemRelatorio = new ItemRelatorio(questao.getId(), questao.getEnunciado(),
+                    item.getResposta(), questao.getGabarito(), justificativa, correta, tags, item.getFeedbackProfessor());
+            itens.add(itemRelatorio);
+            if (!correta) itensErrados.add(itemRelatorio);
         }
 
         List<TagDesempenho> percentuaisPorTag = desempenhoPorTag.entrySet().stream()
@@ -103,6 +103,6 @@ public class SubmissaoService {
                 .toList();
 
         return new RelatorioResponse(submissao.getId(), titulo, submissao.getNota(), submissao.getDataEnvio(),
-                itensErrados, percentuaisPorTag, sugestoes);
+                itens, itensErrados, percentuaisPorTag, sugestoes, submissao.getFeedbackGeral(), submissao.getFeedbackPublicadoEm());
     }
 }

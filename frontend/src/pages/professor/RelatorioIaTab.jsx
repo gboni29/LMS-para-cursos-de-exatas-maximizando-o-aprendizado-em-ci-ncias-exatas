@@ -1,0 +1,10 @@
+import { useEffect, useState } from 'react';
+import api from '../../api/client';
+import ProgressChart from '../../components/ProgressChart';
+export default function RelatorioIaTab() {
+  const [data, setData] = useState(null); const [disciplinas, setDisciplinas] = useState([]); const [disciplinaId, setDisciplinaId] = useState(''); const [erro, setErro] = useState('');
+  useEffect(() => { api.get('/disciplinas').then((r) => setDisciplinas(r.data)); }, []);
+  useEffect(() => { api.get('/inteligencia/relatorio-turma', { params: { disciplinaId: disciplinaId || undefined } }).then((r) => setData(r.data)).catch((e) => setErro(e.response?.data?.message || 'Erro ao gerar relatório')); }, [disciplinaId]);
+  async function exportar() { const response = await api.get('/inteligencia/relatorio-turma.pdf', { params: { disciplinaId: disciplinaId || undefined }, responseType: 'blob' }); const url = URL.createObjectURL(response.data); const a = document.createElement('a'); a.href = url; a.download = 'relatorio-turma.pdf'; a.click(); URL.revokeObjectURL(url); }
+  return <div>{erro && <div className="error-box">{erro}</div>}<div className="card ai-hero"><span className="ai-mark">✦</span><div><span className="eyebrow subtle">Análise inteligente</span><h3>{data?.titulo || 'Relatório da turma'}</h3><p>{data?.resumoExecutivo}</p></div><div className="ai-actions"><select value={disciplinaId} onChange={(e) => setDisciplinaId(e.target.value)}><option value="">Todas as disciplinas</option>{disciplinas.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}</select><button onClick={exportar}>Exportar PDF</button></div></div><div className="card"><h3>Dificuldades persistentes</h3>{data?.dificuldades.length === 0 ? <div className="empty-state">Ainda não há dados suficientes.</div> : <div className="insight-grid">{data?.dificuldades.map((d) => <article key={d.topico}><span>{d.taxaErro.toFixed(0)}% de erro</span><h4>{d.topico}</h4><p>{d.recomendacao}</p></article>)}</div>}</div><div className="card"><h3>Tendências ao longo do tempo</h3><ProgressChart points={data?.tendencias} /></div></div>;
+}
