@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
+import { useNotification } from '../../components/NotificationProvider';
 
 const EMPTY = { nome: '', codigo: '', ementa: '', cargaHoraria: '' };
 
 export default function DisciplinasTab() {
+  const { notify, confirmAction } = useNotification();
   const [disciplinas, setDisciplinas] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
@@ -50,7 +52,8 @@ export default function DisciplinasTab() {
   }
 
   async function excluir(id) {
-    if (!confirm('Excluir esta disciplina?')) return;
+    const confirmed = await confirmAction({ title: 'Excluir disciplina?', message: 'Esta ação removerá a disciplina permanentemente.', confirmLabel: 'Excluir' });
+    if (!confirmed) return;
     setErro('');
     try {
       await api.delete(`/disciplinas/${id}`);
@@ -77,7 +80,7 @@ export default function DisciplinasTab() {
     try {
       await api.post(`/disciplinas/${id}/matricular`, { email });
       setMatriculaEmail((m) => ({ ...m, [id]: '' }));
-      alert('Aluno matriculado com sucesso!');
+      notify('Aluno matriculado com sucesso!', 'success');
     } catch (err) {
       setErro(err.response?.data?.message || 'Erro ao matricular aluno');
     }

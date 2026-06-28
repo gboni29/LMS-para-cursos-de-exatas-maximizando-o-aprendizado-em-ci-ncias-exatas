@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
+import { useNotification } from '../../components/NotificationProvider';
 
 const EMPTY = {
   enunciado: '', alternativaA: '', alternativaB: '', alternativaC: '', alternativaD: '',
@@ -7,6 +8,7 @@ const EMPTY = {
 };
 
 export default function QuestoesTab() {
+  const { confirmAction } = useNotification();
   const [disciplinas, setDisciplinas] = useState([]);
   const [tags, setTags] = useState([]);
   const [questoes, setQuestoes] = useState([]);
@@ -76,7 +78,8 @@ export default function QuestoesTab() {
   }
 
   async function excluir(id) {
-    if (!confirm('Excluir esta questão?')) return;
+    const confirmed = await confirmAction({ title: 'Excluir questão?', message: 'Esta questão será removida permanentemente.', confirmLabel: 'Excluir' });
+    if (!confirmed) return;
     try {
       await api.delete(`/questoes/${id}`);
       carregar();

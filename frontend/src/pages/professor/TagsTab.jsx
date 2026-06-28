@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
+import { useNotification } from '../../components/NotificationProvider';
 
 export default function TagsTab() {
+  const { confirmAction } = useNotification();
   const [tags, setTags] = useState([]);
   const [nome, setNome] = useState('');
   const [editingId, setEditingId] = useState(null);
@@ -43,7 +45,8 @@ export default function TagsTab() {
     } catch (err) {
       const data = err.response?.data;
       if (err.response?.status === 409 && data?.confirmacaoNecessaria) {
-        if (confirm(`${data.message}\n\nDeseja excluir mesmo assim?`)) {
+        const confirmed = await confirmAction({ title: 'Tag em uso', message: `${data.message} Deseja excluir mesmo assim?`, confirmLabel: 'Excluir mesmo assim' });
+        if (confirmed) {
           try {
             await api.delete(`/tags/${t.id}?force=true`);
             carregar();

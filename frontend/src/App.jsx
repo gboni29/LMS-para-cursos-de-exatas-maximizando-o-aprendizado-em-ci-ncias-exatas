@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage';
 import ProfessorDashboard from './pages/ProfessorDashboard';
 import AlunoDashboard from './pages/AlunoDashboard';
 import { ThemeProvider } from './theme/ThemeContext';
+import { NotificationProvider } from './components/NotificationProvider';
 
 function PrivateRoute({ children, role }) {
   const { user } = useAuth();
@@ -23,16 +24,18 @@ function Home() {
 function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<Home />} />
-          <Route path="/professor" element={<PrivateRoute role="PROFESSOR"><ProfessorDashboard /></PrivateRoute>} />
-          <Route path="/aluno" element={<PrivateRoute role="ALUNO"><AlunoDashboard /></PrivateRoute>} />
-        </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+      <NotificationProvider>
+        <AuthProvider>
+          <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/professor" element={<PrivateRoute role="PROFESSOR"><ProfessorDashboard /></PrivateRoute>} />
+            <Route path="/aluno" element={<PrivateRoute role="ALUNO"><AlunoDashboard /></PrivateRoute>} />
+          </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </NotificationProvider>
     </ThemeProvider>
   );
 }

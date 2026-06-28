@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
+import { useNotification } from '../../components/NotificationProvider';
 
 const EMPTY = { titulo: '', disciplinaIds: [], questaoIds: [], dataDisponibilizacao: '', prazoEntrega: '' };
 
 export default function SimuladosTab() {
+  const { confirmAction } = useNotification();
   const [disciplinas, setDisciplinas] = useState([]);
   const [tags, setTags] = useState([]);
   const [filtroTag, setFiltroTag] = useState('');
@@ -81,7 +83,8 @@ export default function SimuladosTab() {
   }
 
   async function excluir(id) {
-    if (!confirm('Excluir este simulado?')) return;
+    const confirmed = await confirmAction({ title: 'Excluir simulado?', message: 'Esta ação não poderá ser desfeita.', confirmLabel: 'Excluir' });
+    if (!confirmed) return;
     try {
       await api.delete(`/simulados/${id}`);
       carregar();

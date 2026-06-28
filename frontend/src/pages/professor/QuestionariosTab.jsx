@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
+import { useNotification } from '../../components/NotificationProvider';
 
 const EMPTY = { titulo: '', disciplinaId: '', questaoIds: [], dataDisponibilizacao: '', prazoEntrega: '' };
 
 export default function QuestionariosTab() {
+  const { confirmAction } = useNotification();
   const [disciplinas, setDisciplinas] = useState([]);
   const [questoes, setQuestoes] = useState([]);
   const [questionarios, setQuestionarios] = useState([]);
@@ -75,7 +77,8 @@ export default function QuestionariosTab() {
   }
 
   async function excluir(id) {
-    if (!confirm('Excluir este questionário?')) return;
+    const confirmed = await confirmAction({ title: 'Excluir questionário?', message: 'Esta ação não poderá ser desfeita.', confirmLabel: 'Excluir' });
+    if (!confirmed) return;
     try {
       await api.delete(`/questionarios/${id}`);
       carregar();

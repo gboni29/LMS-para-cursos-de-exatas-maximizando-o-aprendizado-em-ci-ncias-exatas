@@ -110,6 +110,28 @@ label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 0.8r
 .muted { color: var(--muted); font-size: 0.85rem; }
 .error-box { margin-bottom: 16px; padding: 12px 15px; overflow: hidden; color: #b52e36; background: rgba(222, 64, 72, 0.1); border: 1px solid rgba(222, 64, 72, 0.15); border-radius: 10px; font-size: 0.86rem; }
 
+.notification-region { position: fixed; top: 92px; right: 22px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; width: min(390px, calc(100vw - 32px)); pointer-events: none; }
+.notification { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 62px; padding: 12px 12px 12px 14px; color: var(--text); background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 13px; box-shadow: var(--shadow); backdrop-filter: blur(16px); pointer-events: auto; }
+.notification-error { border-left-color: #dc4f59; }
+.notification-info { border-left-color: #4385c4; }
+.notification-icon { display: grid; place-items: center; width: 30px; height: 30px; color: #fff; background: var(--accent); border-radius: 50%; font-weight: 800; }
+.notification-error .notification-icon { background: #dc4f59; }
+.notification-info .notification-icon { background: #4385c4; }
+.notification p { margin: 0; font-size: 0.86rem; font-weight: 600; line-height: 1.4; }
+.notification-close { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--muted) !important; background: transparent; border-radius: 8px; font-size: 1.25rem; font-weight: 400; }
+.notification-close:hover { color: var(--text) !important; background: var(--surface-soft); transform: none; }
+
+.confirm-backdrop { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 20px; background: rgba(5, 15, 11, 0.56); backdrop-filter: blur(5px); }
+.confirm-dialog { width: min(430px, 100%); padding: 28px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 19px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28); }
+.confirm-symbol { display: grid; place-items: center; width: 43px; height: 43px; margin-bottom: 18px; color: var(--accent); background: var(--accent-soft); border-radius: 13px; font: 800 1.15rem 'Manrope'; }
+.confirm-symbol.confirm-danger { color: #d64550; background: rgba(220, 65, 75, 0.12); }
+.confirm-copy h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.confirm-copy p { margin: 0; color: var(--muted); font-size: 0.9rem; white-space: pre-line; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
+.confirm-actions button { min-width: 105px; }
+.confirm-actions .confirm-danger { color: #fff; background: #d64550; }
+.confirm-actions .confirm-danger:hover { background: #bd3640; }
+
 .badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
 .badge.rascunho { color: #a35e04; background: rgba(232, 151, 39, 0.14); }
 .badge.publicada, .badge.publicado, .badge.entregue { color: #258052; background: rgba(53, 171, 111, 0.13); }
@@ -189,6 +211,10 @@ label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 0.8r
 }
 
 @media (max-width: 640px) {
+  .notification-region { top: 78px; right: 16px; }
+  .confirm-dialog { padding: 23px; border-radius: 16px; }
+  .confirm-actions { flex-direction: column-reverse; }
+  .confirm-actions button { width: 100%; }
   .topbar { min-height: 68px; padding: 10px 15px; }
   .brand-caption, .user-copy { display: none; }
   .brand-mark { width: 36px; height: 36px; }

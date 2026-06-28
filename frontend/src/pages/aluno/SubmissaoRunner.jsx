@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
 import Relatorio from './Relatorio';
+import { useNotification } from '../../components/NotificationProvider';
 
 export default function SubmissaoRunner({ tipo, atividadeId, titulo, onSair }) {
+  const { confirmAction } = useNotification();
   const [submissao, setSubmissao] = useState(null);
   const [relatorio, setRelatorio] = useState(null);
   const [respostas, setRespostas] = useState({});
@@ -41,7 +43,8 @@ export default function SubmissaoRunner({ tipo, atividadeId, titulo, onSair }) {
   }
 
   async function finalizar() {
-    if (!confirm('Deseja finalizar e enviar suas respostas? Não será possível alterar depois.')) return;
+    const confirmed = await confirmAction({ title: 'Enviar respostas?', message: 'Após o envio, não será possível alterar suas respostas.', confirmLabel: 'Finalizar e enviar', tone: 'primary' });
+    if (!confirmed) return;
     setErro('');
     try {
       const res = await api.post(`/submissoes/${submissao.id}/finalizar`);
