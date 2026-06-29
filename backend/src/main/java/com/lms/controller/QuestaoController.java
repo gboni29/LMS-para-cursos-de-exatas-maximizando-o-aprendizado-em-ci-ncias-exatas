@@ -14,6 +14,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.HashSet;
 import java.util.List;
@@ -31,6 +32,9 @@ public class QuestaoController {
     private final DisciplinaRepository disciplinaRepository;
     private final TagRepository tagRepository;
 
+    @Value("${integrations.submissoes-service-key}")
+    private String submissoesServiceKey;
+
     @GetMapping
     public List<QuestaoResponse> listar(@RequestParam(required = false) Long disciplinaId,
                                          @RequestParam(required = false) Long tagId,
@@ -39,6 +43,19 @@ public class QuestaoController {
                 .filter(q -> q.getDisciplina().getProfessor().getId().equals(principal.getUser().getId()))
                 .map(this::toResponse)
                 .toList();
+    }
+
+    /** Contrato HTTP usado pelo bounded context de Submissões e Correção. */
+    @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public QuestaoResponse buscarPorId(@PathVariable Long id,
+                                       @RequestHeader("X-Service-Key") String serviceKey) {
+        if (!submissoesServiceKey.equals(serviceKey)) {
+            throw new AccessDeniedException("Credencial de integração inválida");
+        }
+        Questao questao = questaoRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Questão não encontrada"));
+        return toResponse(questao);
     }
 
     @PostMapping

@@ -1,6 +1,7 @@
 package com.lms.controller;
 
 import com.lms.dto.AtividadeResponse;
+import com.lms.dto.AtividadeDetalheResponse;
 import com.lms.dto.DisciplinaDoAlunoResponse;
 import com.lms.model.*;
 import com.lms.repository.*;
@@ -9,8 +10,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.lms.service.AtividadeInfo;
+import com.lms.service.AtividadeService;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,6 +31,8 @@ public class AlunoController {
     private final QuestionarioRepository questionarioRepository;
     private final SimuladoRepository simuladoRepository;
     private final SubmissaoRepository submissaoRepository;
+    private final MatriculaRepository matriculaRepository;
+    private final AtividadeService atividadeService;
 
     @GetMapping("/disciplinas")
     public List<DisciplinaDoAlunoResponse> minhasDisciplinas(@AuthenticationPrincipal AppUserDetails principal) {
@@ -75,6 +82,21 @@ public class AlunoController {
         }
 
         return resultado;
+    }
+
+    /** Dados de apresentação da atividade; correção e gabarito permanecem fora deste contrato. */
+    @GetMapping("/atividades/{tipo}/{id}")
+    public AtividadeDetalheResponse detalheAtividade(@PathVariable TipoAtividade tipo, @PathVariable Long id,
+                                                      @AuthenticationPrincipal AppUserDetails principal) {
+        AtividadeInfo atividade = atividadeService.buscar(tipo, id);
+        if (atividade.status() != AtividadeStatus.PUBLICADO || atividade.disciplinas().stream()
+                .noneMatch(d -> matriculaRepository.existsByAlunoAndDisciplina(principal.getUser(), d))) {
+            throw new AccessDeniedException("Atividade não disponível para o aluno");
+        }
+        var questoes = atividade.questoes().stream().map(q ->
+                new AtividadeDetalheResponse.QuestaoAlunoResponse(q.getId(), q.getEnunciado(), q.getAlternativaA(),
+                        q.getAlternativaB(), q.getAlternativaC(), q.getAlternativaD())).toList();
+        return new AtividadeDetalheResponse(id, tipo, atividade.titulo(), atividade.prazoEntrega(), questoes);
     }
 
     private AtividadeResponse montarAtividade(Long id, TipoAtividade tipo, String titulo, Disciplina disciplina,

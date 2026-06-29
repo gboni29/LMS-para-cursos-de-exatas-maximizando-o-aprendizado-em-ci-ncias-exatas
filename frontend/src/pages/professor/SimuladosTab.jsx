@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
 import { useNotification } from '../../components/NotificationProvider';
+import { getApiErrorMessage } from '../../api/apiError';
 
 const EMPTY = { titulo: '', disciplinaIds: [], questaoIds: [], dataDisponibilizacao: '', prazoEntrega: '' };
 
@@ -27,7 +28,9 @@ export default function SimuladosTab() {
   }
 
   useEffect(() => {
-    api.get('/questoes', { params: { tagId: filtroTag || undefined } }).then((res) => setQuestoes(res.data)).catch(() => {});
+    api.get('/questoes', { params: { tagId: filtroTag || undefined } })
+      .then((res) => setQuestoes(res.data))
+      .catch((err) => setErro(getApiErrorMessage(err, 'Erro ao carregar questões')));
   }, [filtroTag]);
 
   function handleChange(field, value) {
@@ -51,17 +54,32 @@ export default function SimuladosTab() {
   async function handleSubmit(e) {
     e.preventDefault();
     setErro('');
+    if (form.disciplinaIds.length === 0) {
+      setErro('Selecione ao menos uma disciplina para o simulado.');
+      return;
+    }
+    if (form.questaoIds.length === 0) {
+      setErro('Selecione ao menos uma questão. O enunciado precisa ser salvo antes na aba Banco de Questões.');
+      return;
+    }
+    const payload = {
+      titulo: form.titulo.trim(),
+      disciplinaIds: form.disciplinaIds.map(Number),
+      questaoIds: form.questaoIds.map(Number),
+      dataDisponibilizacao: form.dataDisponibilizacao || null,
+      prazoEntrega: form.prazoEntrega || null,
+    };
     try {
       if (editingId) {
-        await api.put(`/simulados/${editingId}`, form);
+        await api.put(`/simulados/${editingId}`, payload);
       } else {
-        await api.post('/simulados', form);
+        await api.post('/simulados', payload);
       }
       setForm(EMPTY);
       setEditingId(null);
       carregar();
     } catch (err) {
-      setErro(err.response?.data?.message || 'Erro ao salvar simulado');
+      setErro(getApiErrorMessage(err, 'Erro ao salvar simulado'));
     }
   }
 
@@ -89,7 +107,7 @@ export default function SimuladosTab() {
       await api.delete(`/simulados/${id}`);
       carregar();
     } catch (err) {
-      setErro(err.response?.data?.message || 'Erro ao excluir simulado');
+      setErro(getApiErrorMessage(err, 'Erro ao excluir simulado'));
     }
   }
 
@@ -98,7 +116,7 @@ export default function SimuladosTab() {
       await api.post(`/simulados/${id}/publicar`);
       carregar();
     } catch (err) {
-      setErro(err.response?.data?.message || 'Erro ao publicar simulado');
+      setErro(getApiErrorMessage(err, 'Erro ao publicar simulado'));
     }
   }
 
@@ -109,7 +127,7 @@ export default function SimuladosTab() {
       await api.post(`/simulados/${id}/disciplinas`, { disciplinaId: Number(disciplinaId) });
       carregar();
     } catch (err) {
-      setErro(err.response?.data?.message || 'Erro ao reutilizar simulado');
+      setErro(getApiErrorMessage(err, 'Erro ao reutilizar simulado'));
     }
   }
 

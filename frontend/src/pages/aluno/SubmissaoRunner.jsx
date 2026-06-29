@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
+import submissoesApi from '../../api/submissoesClient';
 import Relatorio from './Relatorio';
 import { useNotification } from '../../components/NotificationProvider';
+import { useAuth } from '../../auth/AuthContext';
 
 export default function SubmissaoRunner({ tipo, atividadeId, titulo, onSair }) {
   const { confirmAction } = useNotification();
+  const { user } = useAuth();
   const [submissao, setSubmissao] = useState(null);
   const [relatorio, setRelatorio] = useState(null);
   const [respostas, setRespostas] = useState({});
@@ -20,12 +23,16 @@ export default function SubmissaoRunner({ tipo, atividadeId, titulo, onSair }) {
   async function iniciar() {
     setCarregando(true);
     try {
-      const res = await api.post('/submissoes/iniciar', { tipo, atividadeId });
-      setSubmissao(res.data);
-      setRespostas(res.data.respostas || {});
-      if (res.data.status === 'ENVIADO') {
-        const rel = await api.get(`/submissoes/${res.data.id}/relatorio`);
-        setRelatorio(rel.data);
+      const [atividade, inicio] = await Promise.all([
+        api.get(`/aluno/atividades/${tipo}/${atividadeId}`),
+        submissoesApi.post('/submissoes/iniciar', { alunoId: user.id, atividadeId, tipoAtividade: tipo }),
+      ]);
+      const atual = { ...atividade.data, ...inicio.data, id: inicio.data.submissaoId };
+      setSubmissao(atual);
+      setRespostas(inicio.data.respostas || {});
+      if (inicio.data.status === 'CORRIGIDA') {
+        const rel = await submissoesApi.get(`/submissoes/${inicio.data.submissaoId}/resultado`);
+        setRelatorio({ ...rel.data, titulo: atividade.data.titulo });
       }
     } catch (err) {
       setErro(err.response?.data?.message || 'Erro ao iniciar atividade');
@@ -37,7 +44,10 @@ export default function SubmissaoRunner({ tipo, atividadeId, titulo, onSair }) {
   async function responder(questaoId, letra) {
     setRespostas((r) => ({ ...r, [questaoId]: letra }));
     try {
-      await api.put(`/submissoes/${submissao.id}/respostas`, { questaoId, resposta: letra });
+      await submissoesApi.post(`/submissoes/${submissao.id}/respostas`, {
+        questaoId,
+        alternativaSelecionada: letra,
+      });
     } catch (err) {
       setErro(err.response?.data?.message || 'Erro ao salvar resposta');
       iniciar();
@@ -49,9 +59,9 @@ export default function SubmissaoRunner({ tipo, atividadeId, titulo, onSair }) {
     if (!confirmed) return;
     setErro('');
     try {
-      const res = await api.post(`/submissoes/${submissao.id}/finalizar`);
-      setRelatorio(res.data);
-      setSubmissao((s) => ({ ...s, status: 'ENVIADO' }));
+      const res = await submissoesApi.post(`/submissoes/${submissao.id}/finalizar`);
+      setRelatorio({ ...res.data, titulo });
+      setSubmissao((s) => ({ ...s, status: 'CORRIGIDA' }));
     } catch (err) {
       setErro(err.response?.data?.message || 'Erro ao finalizar');
     }

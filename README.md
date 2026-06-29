@@ -347,6 +347,72 @@ sequenceDiagram
 | Notificações | `/api/notificacoes` | Avisos persistentes |
 | Inteligência | `/api/inteligencia` | Trilhas, análises e PDF |
 
+## Microsserviço de Submissões e Correção
+
+O projeto nasceu como um monólito modular. A análise por Event Storming evidenciou Bounded Contexts com ciclos e regras diferentes; o contexto escolhido para a primeira extração foi **Submissões e Correção**. Ele é crítico para o negócio, recebe alto volume de operações durante atividades e concentra regras próprias de tentativa, correção, nota, desempenho por tag e recomendações.
+
+O diretório `submissoes-service/` contém uma aplicação Spring Boot independente. Ela roda na porta `8081`, possui seu próprio banco H2 (`jdbc:h2:file:./data/submissoes`) e não acessa repositories nem tabelas da API principal. A API principal continua na porta `8080`, responsável por autenticação, disciplinas, atividades, questões, materiais e demais módulos existentes.
+
+```mermaid
+flowchart LR
+    F[Frontend React :5173] -->|conteúdo e autenticação HTTP/JSON| A[API principal :8080]
+    F -->|submissões HTTP/JSON + JWT| S[Submissões :8081]
+    S -->|consulta de questão HTTP/JSON + JWT + chave interna| A
+    A --> D1[(H2 lms)]
+    S --> D2[(H2 submissões)]
+```
+
+O frontend usa clientes separados: `frontend/src/api/client.js` aponta para `8080` e `frontend/src/api/submissoesClient.js` aponta para `8081`. Ao corrigir, o microsserviço consulta `GET /api/questoes/{questaoId}` na API principal; a chamada encaminha o JWT e inclui `X-Service-Key`, impedindo que o gabarito seja obtido diretamente pelo aluno.
+
+O JWT emitido pela API contém `userId` e `role`. O microsserviço valida a assinatura com a mesma chave e restringe todos os endpoints de submissão ao papel `ALUNO`. Em produção, defina as mesmas variáveis nos dois processos:
+
+```text
+JWT_SECRET=<segredo JWT compartilhado>
+SUBMISSOES_SERVICE_KEY=<credencial interna entre serviços>
+```
+
+Após atualizar o projeto, faça login novamente para receber um token com os novos claims.
+
+### API do microsserviço
+
+| Método | Caminho | Responsabilidade |
+|---|---|---|
+| `POST` | `/api/submissoes/iniciar` | Inicia ou retoma uma tentativa |
+| `POST` | `/api/submissoes/{id}/respostas` | Salva ou atualiza uma resposta |
+| `POST` | `/api/submissoes/{id}/finalizar` | Corrige, calcula nota e gera recomendações |
+| `GET` | `/api/submissoes/{id}/resultado` | Retorna gabarito e resultado persistido |
+| `GET` | `/api/submissoes/aluno/{alunoId}` | Lista as submissões do aluno autenticado |
+
+O resultado final contém nota em escala de 0 a 10, percentual de acertos, respostas corrigidas, comentário do gabarito, desempenho por tag e recomendações. Esses dados formam o contrato para a evolução dos contextos de Progresso e Recomendações sem acoplamento ao banco do serviço.
+
+### Execução das três aplicações
+
+Terminal 1:
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+Terminal 2:
+
+```bash
+cd submissoes-service
+mvn spring-boot:run
+```
+
+Terminal 3:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+- Front-end: `http://localhost:5173`
+- API principal: `http://localhost:8080`
+- Microsserviço de submissões: `http://localhost:8081`
+
 ## Executando o projeto
 
 ### Requisitos

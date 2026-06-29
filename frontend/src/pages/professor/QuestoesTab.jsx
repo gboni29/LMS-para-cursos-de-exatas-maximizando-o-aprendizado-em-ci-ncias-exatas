@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
 import { useNotification } from '../../components/NotificationProvider';
+import { getApiErrorMessage } from '../../api/apiError';
 
 const EMPTY = {
   enunciado: '', alternativaA: '', alternativaB: '', alternativaC: '', alternativaD: '',
@@ -46,7 +47,17 @@ export default function QuestoesTab() {
   async function handleSubmit(e) {
     e.preventDefault();
     setErro('');
-    const payload = { ...form, disciplinaId: Number(form.disciplinaId) };
+    const payload = {
+      ...form,
+      enunciado: form.enunciado.trim(),
+      alternativaA: form.alternativaA.trim(),
+      alternativaB: form.alternativaB.trim(),
+      alternativaC: form.alternativaC.trim(),
+      alternativaD: form.alternativaD.trim(),
+      justificativa: form.justificativa.trim(),
+      disciplinaId: Number(form.disciplinaId),
+      tagIds: form.tagIds.map(Number),
+    };
     try {
       if (editingId) {
         await api.put(`/questoes/${editingId}`, payload);
@@ -55,9 +66,12 @@ export default function QuestoesTab() {
       }
       setForm(EMPTY);
       setEditingId(null);
-      carregar();
+      setFiltroDisciplina('');
+      setFiltroTag('');
+      const response = await api.get('/questoes');
+      setQuestoes(response.data);
     } catch (err) {
-      setErro(err.response?.data?.message || 'Erro ao salvar questão');
+      setErro(getApiErrorMessage(err, 'Erro ao salvar questão'));
     }
   }
 
@@ -84,7 +98,7 @@ export default function QuestoesTab() {
       await api.delete(`/questoes/${id}`);
       carregar();
     } catch (err) {
-      setErro(err.response?.data?.message || 'Erro ao excluir questão');
+      setErro(getApiErrorMessage(err, 'Erro ao excluir questão'));
     }
   }
 

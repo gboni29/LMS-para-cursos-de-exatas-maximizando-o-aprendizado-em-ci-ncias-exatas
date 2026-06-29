@@ -28,12 +28,15 @@ public class JwtUtil {
     public String generateToken(UserDetails userDetails) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(now)
-                .setExpiration(expiry)
-                .signWith(key(), SignatureAlgorithm.HS256)
-                .compact();
+                .setExpiration(expiry);
+        if (userDetails instanceof AppUserDetails appUser) {
+            builder.claim("userId", appUser.getUser().getId());
+            builder.claim("role", appUser.getUser().getRole().name());
+        }
+        return builder.signWith(key(), SignatureAlgorithm.HS256).compact();
     }
 
     public String extractUsername(String token) {

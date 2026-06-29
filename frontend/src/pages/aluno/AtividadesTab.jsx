@@ -1,19 +1,54 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client';
+import submissoesApi from '../../api/submissoesClient';
 import SubmissaoRunner from './SubmissaoRunner';
+import { useAuth } from '../../auth/AuthContext';
 
 export default function AtividadesTab() {
+  const { user } = useAuth();
   const [disciplinas, setDisciplinas] = useState([]);
   const [atividades, setAtividades] = useState([]);
   const [erro, setErro] = useState('');
   const [ativo, setAtivo] = useState(null);
 
-  function carregar() {
+  async function carregar() {
     api.get('/aluno/disciplinas').then((res) => setDisciplinas(res.data)).catch(() => {});
-    api.get('/aluno/atividades').then((res) => setAtividades(res.data)).catch((err) => setErro(err.response?.data?.message || 'Erro ao carregar atividades'));
+    try {
+      const [atividadesResponse, submissoesResponse] = await Promise.all([
+        api.get('/aluno/atividades'),
+        submissoesApi.get(`/submissoes/aluno/${user.id}`),
+      ]);
+      const porAtividade = new Map();
+      submissoesResponse.data.forEach((s) => {
+        const chave = `${s.tipoAtividade}-${s.atividadeId}`;
+        if (!porAtividade.has(chave)) porAtividade.set(chave, s);
+      });
+      setAtividades(atividadesResponse.data.map((a) => {
+        const submissao = porAtividade.get(`${a.tipo}-${a.id}`);
+        return { ...a, status: submissao?.status === 'CORRIGIDA' ? 'ENTREGUE' : a.status.toUpperCase() };
+      }));
+    } catch (err) {
+      setErro(err.response?.data?.message || 'Erro ao carregar atividades');
+    }
   }
 
-  useEffect(carregar, []);
+  useEffect(() => {
+    api.get('/aluno/disciplinas').then((res) => setDisciplinas(res.data)).catch(() => {});
+    Promise.all([
+      api.get('/aluno/atividades'),
+      submissoesApi.get(`/submissoes/aluno/${user.id}`),
+    ]).then(([atividadesResponse, submissoesResponse]) => {
+      const porAtividade = new Map();
+      submissoesResponse.data.forEach((s) => {
+        const chave = `${s.tipoAtividade}-${s.atividadeId}`;
+        if (!porAtividade.has(chave)) porAtividade.set(chave, s);
+      });
+      setAtividades(atividadesResponse.data.map((a) => {
+        const submissao = porAtividade.get(`${a.tipo}-${a.id}`);
+        return { ...a, status: submissao?.status === 'CORRIGIDA' ? 'ENTREGUE' : a.status.toUpperCase() };
+      }));
+    }).catch((err) => setErro(err.response?.data?.message || 'Erro ao carregar atividades'));
+  }, [user.id]);
 
   if (ativo) {
     return <SubmissaoRunner tipo={ativo.tipo} atividadeId={ativo.id} titulo={ativo.titulo} onSair={() => { setAtivo(null); carregar(); }} />;

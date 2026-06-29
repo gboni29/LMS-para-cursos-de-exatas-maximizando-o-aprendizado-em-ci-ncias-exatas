@@ -1,5 +1,7 @@
 backend/target/
 backend/data/
+submissoes-service/target/
+submissoes-service/data/
 node_modules/
 frontend/dist/
 *.log
